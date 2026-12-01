@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LeafCheck AI — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a0c10;
+  --surface: #111318;
+  --surface2: #161d19;
+  --border: #1e2621;
+  --border2: #27332c;
+  --accent: #22c55e;
+  --accent-glow: rgba(34,197,94,0.15);
+  --accent-light: #4ade80;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --purple: #a78bfa;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34,197,94,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,197,94,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,12,16,0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-logo {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 12px rgba(34,197,94,0.35);
+}
+.nav-logo svg { width: 17px; height: 17px; }
+.nav-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+.nav-title span { color: var(--accent); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-user { font-size: 13px; color: var(--text-secondary); }
+.nav-user strong { color: var(--text-primary); }
+.btn-logout {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+main { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 36px 32px 60px; }
+.page-header { margin-bottom: 28px; }
+.page-header h1 { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -1px; }
+.page-header h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.page-header p { font-size: 14px; color: var(--text-secondary); margin-top: 6px; }
+.stats-row { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 150px;
+}
+.chip-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+.chip-value { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px;
+  margin-bottom: 24px;
+}
+.panel-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 16px; }
+.scan-grid, .filter-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 14px; align-items: end; }
+.field label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; }
+.field select, .field input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  height: 40px;
+  white-space: nowrap;
+}
+.btn-reset {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  height: 40px;
+}
+.results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.results-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; }
+.result-badge {
+  background: var(--accent-glow);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  background: var(--surface2);
+  padding: 13px 18px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:last-child { border-bottom: none; }
+tbody td { padding: 13px 18px; font-size: 14px; }
+.badge { padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+.b-early { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.28); }
+.b-late { background: rgba(244,63,94,0.12); color: var(--rose); border: 1px solid rgba(244,63,94,0.28); }
+.b-healthy { background: rgba(34,197,94,0.12); color: var(--accent-light); border: 1px solid rgba(34,197,94,0.28); }
+.b-uncertain { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.28); }
+.conf-num { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+      </svg>
+    </div>
+    <div class="nav-title">LeafCheck<span> AI</span></div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">Signed in as <strong>{{ request.user.username }}</strong></div>
+    <a href="/logout/" class="btn-logout">Logout</a>
+  </div>
+</nav>
+<main>
+  <div class="page-header">
+    <h1>LEAFCHECK <em>AI</em></h1>
+    <p>Screen tomato leaf photos for Early Blight, Late Blight, or uncertain cases requiring expert review.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <span class="chip-label"><span class="chip-dot" style="background:var(--accent-light)"></span>Total Screened</span>
+      <span class="chip-value" id="stat-total">0</span>
+    </div>
+    <div class="stat-chip">
+      <span class="chip-label"><span class="chip-dot" style="background:var(--amber)"></span>Early Blight</span>
+      <span class="chip-value" id="stat-early">0</span>
+    </div>
+    <div class="stat-chip">
+      <span class="chip-label"><span class="chip-dot" style="background:var(--rose)"></span>Late Blight</span>
+      <span class="chip-value" id="stat-late">0</span>
+    </div>
+    <div class="stat-chip">
+      <span class="chip-label"><span class="chip-dot" style="background:var(--purple)"></span>Uncertain / Referral</span>
+      <span class="chip-value" id="stat-uncertain">0</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Upload &amp; Screen Tomato Leaf Photo</div>
+    <form id="scan-form" class="scan-grid" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="field">
+        <label for="plant-id">Plant ID</label>
+        <input type="text" id="plant-id" name="plant_id" placeholder="e.g. TOM-A14" required/>
+      </div>
+      <div class="field">
+        <label for="field-zone">Field Zone</label>
+        <input type="text" id="field-zone" name="field_zone" placeholder="e.g. Greenhouse A" required/>
+      </div>
+      <div class="field">
+        <label for="leaf-photo">Leaf Photograph</label>
+        <input type="file" id="leaf-photo" name="leaf_photo" accept="image/*" required/>
+      </div>
+      <button type="submit" class="btn-primary">Run AI Screening</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Filter Screening Records</div>
+    <div class="filter-grid">
+      <div class="field">
+        <label for="filter-condition">Condition</label>
+        <select id="filter-condition">
+          <option value="">All Conditions</option>
+          {% for c in conditions %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-zone">Field Zone</label>
+        <select id="filter-zone">
+          <option value="">All Zones</option>
+          {% for z in zones %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-status">Review Status</label>
+        <select id="filter-status">
+          <option value="">All Statuses</option>
+          {% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" onclick="applyFilters()">Apply</button>
+        <button class="btn-reset" onclick="resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-header">
+    <h3>Screening Queue</h3>
+    <span class="result-badge" id="result-count">0 records</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Plant ID</th>
+          <th>Field Zone</th>
+          <th>AI Screening Result</th>
+          <th>Confidence</th>
+          <th>Review Status</th>
+          <th>Scanned At</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+function badgeClass(label) {
+  if (label === 'Early Blight') return 'b-early';
+  if (label === 'Late Blight') return 'b-late';
+  if (label === 'Healthy') return 'b-healthy';
+  return 'b-uncertain';
+}
+function updateStats(rows) {
+  document.getElementById('stat-total').textContent = rows.length;
+  document.getElementById('stat-early').textContent = rows.filter(r => r.predicted_label === 'Early Blight').length;
+  document.getElementById('stat-late').textContent = rows.filter(r => r.predicted_label === 'Late Blight').length;
+  document.getElementById('stat-uncertain').textContent = rows.filter(r => r.predicted_label === 'Uncertain').length;
+}
+function renderTable(rows) {
+  const body = document.getElementById('table-body');
+  document.getElementById('result-count').textContent = `${rows.length} record${rows.length !== 1 ? 's' : ''}`;
+  body.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.plant_id}</strong></td>
+      <td>${r.field_zone}</td>
+      <td><span class="badge ${badgeClass(r.predicted_label)}">${r.predicted_label}</span></td>
+      <td><span class="conf-num">${Number(r.confidence).toFixed(1)}%</span></td>
+      <td>${r.review_status}</td>
+      <td>${r.scanned_at}</td>
+    </tr>
+  `).join('');
+}
+function applyFilters() {
+  const params = new URLSearchParams();
+  const c = document.getElementById('filter-condition').value;
+  const z = document.getElementById('filter-zone').value;
+  const s = document.getElementById('filter-status').value;
+  if (c) params.append('condition', c);
+  if (z) params.append('zone', z);
+  if (s) params.append('status', s);
+  fetch(`/api/scans/?${params}`)
+    .then(r => r.json())
+    .then(json => { updateStats(json.data || []); renderTable(json.data || []); });
+}
+function resetFilters() {
+  document.getElementById('filter-condition').value = '';
+  document.getElementById('filter-zone').value = '';
+  document.getElementById('filter-status').value = '';
+  applyFilters();
+}
+document.getElementById('scan-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  fetch('/api/scan/', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(() => { e.target.reset(); applyFilters(); });
+});
+applyFilters();
+</script>
+</body>
+</html>
